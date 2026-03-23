@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  # 1. Konfigurasi MySQL (Database)
+  mysql:
+    image: mysql:5.7
+    environment:
+      MYSQL_ROOT_PASSWORD: passwordroot123
+      MYSQL_DATABASE: db_kampus
+      MYSQL_USER: user_mahasiswa
+      MYSQL_PASSWORD: password_mahasiswa
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - wordpress_network
+
+  # 2. Konfigurasi WordPress (Web)
+  wordpress:
+    image: wordpress:latest
+    ports:
+      - "8000:80"
+    environment:
+      WORDPRESS_DB_HOST: mysql:3306
+      WORDPRESS_DB_NAME: db_kampus
+      WORDPRESS_DB_USER: user_mahasiswa
+      WORDPRESS_DB_PASSWORD: password_mahasiswa
+    depends_on:
+      - mysql
+    volumes:
+      - wordpress_data:/var/www/html
+    networks:
+      - wordpress_network
+
+  # 3. Konfigurasi Redis (Cache)
+  redis:
+    image: redis:alpine
+    networks:
+      - wordpress_network
+
+# 4. Mendefinisikan Volume Persistent (Agar data tidak hilang)
+volumes:
+  mysql_data:
+  wordpress_data:
+
+# 5. Mendefinisikan Custom Network (Agar bisa saling komunikasi)
+networks:
+  wordpress_network:
+    driver: bridge
